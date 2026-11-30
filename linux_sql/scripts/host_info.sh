@@ -17,11 +17,11 @@ lscpu_out=$(lscpu)
 hostname=$(hostname -f)
 
 # Stores additional CPU and memory information in variables
-cpu_number=$(echo "$lscpu_out" | egrep "^CPU\(s\):" | awk '{print $2}' | xargs)
+cpu_number=$(echo "$lscpu_out" | egrep "^CPU\(s\):" | awk '{print $3}' | xargs)
 cpu_architecture=$(echo "$lscpu_out" | egrep "^Architecture:" | awk '{print $2}' | xargs)
 cpu_model=$(echo "$lscpu_out" | egrep "^Model name:" | awk -F: '{print $2}' | xargs)
 cpu_mhz=$(awk -F: '/cpu MHz/ {print $2; exit}' /proc/cpuinfo | xargs)
-l2_cache=$(echo "$lscpu_out" | egrep "^L2 cache:" | awk '{print $3}' | xargs)
+l2_cache=$(grep -l '^2$' /sys/devices/system/cpu/cpu0/cache/index*/level | xargs dirname | xargs -I {} cat {}/size | tr -d 'K')
 total_mem=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 timestamp=$(date -u +"%Y-%m-%d %H:%M:%S")
 
